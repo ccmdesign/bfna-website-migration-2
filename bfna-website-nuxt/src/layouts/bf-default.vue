@@ -312,6 +312,13 @@ const feedbackLayer = useRuntimeConfig().public.feedbackLayer as {
 
 if (feedbackLayer?.enabled) {
   useHead({
+    link: [
+      {
+        key: 'ccm-feedback-overrides',
+        rel: 'stylesheet',
+        href: '/css/feedback-layer-overrides.css',
+      },
+    ],
     script: [
       {
         key: 'ccm-feedback',
@@ -322,6 +329,91 @@ if (feedbackLayer?.enabled) {
         defer: true,
       },
     ],
+  })
+
+  /*
+   * Complement the light-DOM stylesheet above with a small Shadow DOM override
+   * on `ccm-feedback-widget` (open shadow root) so the comment-list drawer,
+   * cards, and FAB count badge match the same opaque high-contrast legibility.
+   */
+  const SHADOW_OVERRIDES_CSS = `
+    .sp-panel,
+    .sp-panel-header,
+    .sp-filters {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .sp-panel {
+      border-left: 1px solid #d1d5db !important;
+    }
+    .sp-card {
+      background: #ffffff !important;
+      border: 1px solid #d1d5db !important;
+    }
+    .sp-card-message {
+      font-size: 14px !important;
+      line-height: 1.55 !important;
+      font-weight: 400 !important;
+      color: #111827 !important;
+    }
+    .sp-card-number,
+    .sp-card-date {
+      font-size: 12px !important;
+      color: #4b5563 !important;
+    }
+    .sp-fab-badge[style*="245, 158, 11"],
+    .sp-fab-badge[style*="#f59e0b"],
+    .sp-fab-badge[style*="34, 197, 94"],
+    .sp-fab-badge[style*="#22c55e"] {
+      color: #111827 !important;
+    }
+    .sp-fab-badge[style*="59, 130, 246"],
+    .sp-fab-badge[style*="#3b82f6"] {
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+    }
+    .sp-fab-badge[style*="139, 92, 246"],
+    .sp-fab-badge[style*="#8b5cf6"] {
+      background: #6d28d9 !important;
+      color: #ffffff !important;
+    }
+  `
+
+  let shadowObserver: MutationObserver | null = null
+
+  const applyShadowOverrides = (): boolean => {
+    const host = document.querySelector('ccm-feedback-widget') as (HTMLElement & { __bfStyled?: boolean }) | null
+    const sr = host?.shadowRoot
+    if (!host || !sr) return false
+    if (host.__bfStyled) return true
+    host.__bfStyled = true
+    if ('adoptedStyleSheets' in ShadowRoot.prototype && typeof CSSStyleSheet === 'function') {
+      const sheet = new CSSStyleSheet()
+      sheet.replaceSync(SHADOW_OVERRIDES_CSS)
+      sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, sheet]
+    } else {
+      const style = document.createElement('style')
+      style.textContent = SHADOW_OVERRIDES_CSS
+      sr.appendChild(style)
+    }
+    return true
+  }
+
+  onMounted(() => {
+    if (applyShadowOverrides()) return
+    shadowObserver = new MutationObserver(() => {
+      if (applyShadowOverrides()) {
+        shadowObserver?.disconnect()
+        shadowObserver = null
+      }
+    })
+    shadowObserver.observe(document.body, { childList: true })
+  })
+
+  onBeforeUnmount(() => {
+    shadowObserver?.disconnect()
+    shadowObserver = null
   })
 }
 </script>
