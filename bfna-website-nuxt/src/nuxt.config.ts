@@ -213,6 +213,20 @@ const prerenderRoutes: string[] = [
 const buildEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
 const searchApiUrl = buildEnv.NUXT_PUBLIC_SEARCH_API_URL || buildEnv.SEARCH_BASE_URL || ''
 
+/**
+ * CCM Feedback Layer (`ccm-feedback-tool`) review toggle.
+ *
+ * Active by default on this preview branch so desktop reviewers can pin
+ * comments directly on the site without a query string. Disable before
+ * production launch either by flipping `FEEDBACK_LAYER_DEFAULT` to `false` or
+ * by setting `NUXT_PUBLIC_FEEDBACK_LAYER=false` in the build environment.
+ */
+const FEEDBACK_LAYER_DEFAULT = true
+const rawFeedbackFlag = buildEnv.NUXT_PUBLIC_FEEDBACK_LAYER ?? buildEnv.NUXT_PUBLIC_FEEDBACK_LAYER_ENABLED
+const feedbackLayerEnabled = rawFeedbackFlag !== undefined
+  ? !/^(?:0|false|off|no)$/i.test(rawFeedbackFlag.trim())
+  : FEEDBACK_LAYER_DEFAULT
+
 export default defineNuxtConfig({
   rootDir: projectRoot,
   srcDir: currentDir,
@@ -257,7 +271,19 @@ export default defineNuxtConfig({
        * `SEARCH_BASE_URL` (already set on the Netlify site for the legacy
        * search). Empty means no API, and `/search` ranks in the page.
        */
-      searchApiUrl
+      searchApiUrl,
+      /*
+       * CCM Feedback Layer (`ccm-feedback-tool`) in Cloud Mode (Supabase),
+       * consumed by `layouts/bf-default.vue`. Leave `layouts/wireframe.vue`
+       * on its separate `bfna-wireframes` project slug.
+       */
+      feedbackLayer: {
+        enabled: feedbackLayerEnabled,
+        scriptSrc: 'https://ccm-feedback-582.netlify.app/w.js',
+        project: 'bfna-website-v2',
+        supabaseUrl: 'https://qnkvkumtssihbjmocbtv.supabase.co',
+        supabaseKey: 'sb_publishable_l3VC8NDshond94BU8puRWw_MQ96cyZk',
+      },
     }
   },
   app: {

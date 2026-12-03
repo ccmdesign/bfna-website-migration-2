@@ -1,0 +1,261 @@
+/*
+ * Scoped legibility overrides for the CCM Feedback Layer (`ccm-feedback-tool`).
+ *
+ * Linked from `layouts/bf-default.vue` ONLY when `runtimeConfig.public.feedbackLayer.enabled`
+ * is true, so production builds have zero footprint once the toggle is disabled.
+ *
+ * Why this exists:
+ * 1. `w.js` defaults to translucent `glassBg` (`rgba(255, 255, 255, 0.72)`), which turns
+ *    muddy over BFNA's dark hero photographs.
+ * 2. BFNA sets a light body weight (`--font-weight-light: 300`), which body-mounted widget
+ *    surfaces inherit and which makes `13px` body text and `11px` metadata hard to read.
+ * 3. Default white numbers on amber (`#f59e0b`, 2.15:1) and green (`#22c55e`, 2.28:1) pin
+ *    badges fail WCAG AA contrast; dark `#111827` ink clears AAA (8.26:1 / 7.79:1).
+ */
+@layer overrides {
+  /* ------------------------------------------------------------------ *
+   * Shadow DOM host tokens (`ccm-feedback-widget` drawer, cards, FAB)
+   * ------------------------------------------------------------------ */
+  ccm-feedback-widget {
+    --sp-bg: #fff;
+    --sp-bg-hover: #f3f4f6;
+    --sp-glass-bg: #fff;
+    --sp-glass-bg-heavy: #fff;
+    --sp-glass-border: #d1d5db;
+    --sp-glass-border-subtle: #e5e7eb;
+    --sp-border: #d1d5db;
+    --sp-text: #111827;
+    --sp-text-secondary: #374151;
+    --sp-text-tertiary: #4b5563;
+    --sp-blur: 0px;
+    --sp-blur-heavy: 0px;
+    --sp-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+    --sp-shadow-xl: 0 16px 48px rgba(15, 23, 42, 0.22), 0 8px 16px rgba(15, 23, 42, 0.1);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Pin markers (`[data-ccm-markers] button`) — WCAG AA/AAA per status
+   * ------------------------------------------------------------------ */
+  [data-ccm-markers] button {
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35), 0 1px 2px rgba(15, 23, 42, 0.22) !important;
+  }
+
+  /* Amber `#f59e0b` + `#111827` = 8.26:1 (AAA) */
+  [data-ccm-markers] button[data-status="todo"] {
+    background-color: #f59e0b !important;
+    color: #111827 !important;
+  }
+
+  /* Green `#22c55e` + `#111827` = 7.79:1 (AAA) */
+  [data-ccm-markers] button[data-status="done"] {
+    background-color: #22c55e !important;
+    color: #111827 !important;
+  }
+
+  /* Blue `#1d4ed8` + `#ffffff` = 6.70:1 (AA+) */
+  [data-ccm-markers] button[data-status="review"] {
+    background-color: #1d4ed8 !important;
+    color: #fff !important;
+  }
+
+  /* Violet `#6d28d9` + `#ffffff` = 7.10:1 (AAA) */
+  [data-ccm-markers] button[data-status="question"] {
+    background-color: #6d28d9 !important;
+    color: #fff !important;
+  }
+
+  /* Sky `#0369a1` + `#ffffff` = 5.93:1 (AA+) */
+  [data-ccm-markers] button[data-status="in-progress"] {
+    background-color: #0369a1 !important;
+    color: #fff !important;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Comment thread popover (`.ccm-popover`)
+   * ------------------------------------------------------------------ */
+  .ccm-popover {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+    max-width: min(360px, calc(100vw - 16px)) !important;
+    min-width: 280px !important;
+    margin-right: 8px !important;
+    padding: 16px !important;
+    color: #111827 !important;
+    font-weight: 400 !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Comment message body */
+  .ccm-popover > div:nth-child(2) {
+    color: #111827 !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    font-weight: 400 !important;
+  }
+
+  /* Author · timestamp metadata */
+  .ccm-popover > div:nth-child(3) {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    color: #4b5563 !important;
+    font-weight: 400 !important;
+  }
+
+  /* Kind badge pill (TARGET / PIN / AREA) */
+  .ccm-popover > div:first-child > span:last-child {
+    background: #f3f4f6 !important;
+    color: #374151 !important;
+    border: 1px solid #d1d5db !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Status combobox trigger */
+  .ccm-popover button[aria-haspopup="listbox"] {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Status listbox dropdown */
+  .ccm-popover ul[role="listbox"] {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18) !important;
+  }
+
+  .ccm-popover ul[role="listbox"] li[role="option"] {
+    color: #111827 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+  }
+
+  /* Horizontal rule divider */
+  .ccm-popover > div:nth-child(4) {
+    background: #e5e7eb !important;
+  }
+
+  /* Replies heading */
+  .ccm-popover > div:nth-child(5) > div:first-child:not([data-reply-id]) {
+    font-size: 12px !important;
+    color: #4b5563 !important;
+    font-weight: 600 !important;
+  }
+
+  /* Individual reply cards */
+  .ccm-popover [data-reply-id] {
+    background: #f9fafb !important;
+    border: 1px solid #e5e7eb !important;
+    color: #111827 !important;
+    font-weight: 400 !important;
+  }
+
+  .ccm-popover [data-reply-id] > div:first-child {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    color: #4b5563 !important;
+    font-weight: 500 !important;
+  }
+
+  .ccm-popover [data-reply-id] > div:nth-child(2) {
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    color: #111827 !important;
+    font-weight: 400 !important;
+  }
+
+  .ccm-popover [data-reply-id] > button {
+    color: #4b5563 !important;
+  }
+
+  /* Reply input */
+  .ccm-popover textarea {
+    background: #fff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    font-weight: 400 !important;
+  }
+
+  .ccm-popover textarea::placeholder {
+    color: #6b7280 !important;
+    opacity: 1 !important;
+  }
+
+  /* Footer action buttons (Copy ID, Close, Delete) */
+  .ccm-popover > div:last-child > button:not(:last-child) {
+    background: #f9fafb !important;
+    color: #374151 !important;
+    border: 1px solid #d1d5db !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+  }
+
+  .ccm-popover > div:last-child > button:last-child {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #f87171 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Comment composer dialog (body-mounted by `w.js`)
+   * ------------------------------------------------------------------ */
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.1) !important;
+    width: min(340px, calc(100vw - 16px)) !important;
+    color: #111827 !important;
+    font-weight: 400 !important;
+  }
+
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] textarea {
+    background: #fff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    font-weight: 400 !important;
+  }
+
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] textarea::placeholder {
+    color: #6b7280 !important;
+    opacity: 1 !important;
+  }
+
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] > div:nth-child(2) > span,
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] > div:nth-child(3) {
+    font-size: 12px !important;
+    color: #4b5563 !important;
+    font-weight: 500 !important;
+  }
+
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] button[data-status] {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] button[data-status][style*="transparent"] {
+    background: #f9fafb !important;
+    color: #374151 !important;
+    border-color: #d1d5db !important;
+  }
+
+  body > div[role="dialog"][aria-modal="true"][aria-label="Comment composer"] > div:last-child > button:first-child {
+    background: #f9fafb !important;
+    color: #374151 !important;
+    border: 1px solid #d1d5db !important;
+    font-weight: 500 !important;
+  }
+}
