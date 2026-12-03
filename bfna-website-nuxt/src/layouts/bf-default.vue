@@ -293,6 +293,37 @@ useHead(() => ({
     { rel: 'canonical', href: canonicalHref.value },
   ],
 }))
+
+/*
+ * CCM Feedback Layer (`ccm-feedback-tool`) in Cloud Mode (Supabase).
+ * Controlled by `runtimeConfig.public.feedbackLayer.enabled` in `nuxt.config.ts`
+ * so it can be toggled off in one place before production launch. Registered in
+ * a separate non-reactive `useHead` call with a fixed `key` so client-side route
+ * changes (which update `canonicalHref` above) never re-insert the script tag.
+ * The widget itself skips initialization on mobile viewports (<768px).
+ */
+const feedbackLayer = useRuntimeConfig().public.feedbackLayer as {
+  enabled: boolean
+  scriptSrc: string
+  project: string
+  supabaseUrl: string
+  supabaseKey: string
+}
+
+if (feedbackLayer?.enabled) {
+  useHead({
+    script: [
+      {
+        key: 'ccm-feedback',
+        src: feedbackLayer.scriptSrc,
+        'data-project': feedbackLayer.project,
+        'data-supabase-url': feedbackLayer.supabaseUrl,
+        'data-supabase-key': feedbackLayer.supabaseKey,
+        defer: true,
+      },
+    ],
+  })
+}
 </script>
 
 <template>
