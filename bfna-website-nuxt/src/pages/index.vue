@@ -183,7 +183,7 @@ const latest = active.slice(0, 6)
     reason as `nav/Dropdown.vue:109` and `Breadcrumb.vue:238-240`
     (gh#220, D27).
   -->
-  <bfSection data-rule="program" label="Programs" heading="Our Programs" measure="full">
+  <bfSection data-rule="program" label="Focus Areas" heading="Our Focus Areas" measure="full">
     <ul
       class="switcher"
       role="list"

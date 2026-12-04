@@ -256,11 +256,19 @@ const insightChips = (i: Insight): string[] | undefined =>
         <bfHeroMedia :src="HERO_IMAGE[program.slug]" alt="" />
       </template>
 
-      <bfBreadcrumb :items="[{ label: 'Home', to: '/' }, { label: 'Programs' }, { label: program.name }]" />
+      <bfBreadcrumb :items="[{ label: 'Home', to: '/' }, { label: 'Focus Areas' }, { label: program.name }]" />
 
       <div class="switcher bf-hub-hero__columns" data-threshold="s" data-gap="xl">
         <div class="stack bf-hub-hero__identity" data-gap="m">
-          <h1 id="program-heading" class="bf-hub-hero__heading">{{ program.name }}</h1>
+          <!--
+            The short line under the title (GGS closeout items 3-5; Irene's
+            choices, Dec 4 2026). It is the program's stored `tagline`, the
+            same line the home Focus Areas card shows.
+          -->
+          <div class="stack" data-gap="xs">
+            <h1 id="program-heading" class="bf-hub-hero__heading">{{ program.name }}</h1>
+            <p v-if="program.tagline" class="bf-hub-hero__tagline">{{ program.tagline }}</p>
+          </div>
           <!--
             One button per band below, as GGS's closeout notes (Nov 2026)
             asked, in place of a single "Explore our work". Each shows only
@@ -399,6 +407,15 @@ const insightChips = (i: Insight): string[] | undefined =>
 
   .bf-hub-hero__heading {
     font-size: clamp(var(--size-2), 4.5vw, var(--size-5));
+    text-wrap: balance;
+  }
+
+  .bf-hub-hero__tagline {
+    margin: 0;
+    max-inline-size: 32ch;
+    font-size: var(--size-0);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
     text-wrap: balance;
   }
 

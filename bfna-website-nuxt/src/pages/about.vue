@@ -51,6 +51,7 @@
  */
 import { useBfPages } from '~/composables/data/useBfPages'
 import { useBfPeople } from '~/composables/data/useBfPeople'
+import { useBfPrograms } from '~/composables/data/useBfPrograms'
 import { paragraphs } from '~/utils/format'
 import contact from '~/assets/bf-data/contact.json'
 
@@ -60,6 +61,16 @@ definePageMeta({ layout: 'bf-default' })
 
 const { aboutPage, stiftungPage } = await useBfPages()
 const { boardMembers, teamMembers } = await useBfPeople()
+const { programs } = await useBfPrograms()
+
+/**
+ * The "Explore our work" boxes (GGS closeout item 2; Irene, Dec 4 2026): the
+ * same three program cards as the home Focus Areas band, in the same order and
+ * with the same Future Leadership photograph, so the two read as one set.
+ */
+const programCards = programs().map(program => program.slug === 'future-leadership'
+  ? { ...program, image: '/images/hero/future-leadership.jpg' }
+  : program)
 
 /** The mission deck — `pages.json`'s `about` row. */
 const about = aboutPage()
@@ -134,6 +145,29 @@ useHead({ title: () => about?.heading ?? 'About Us' })
       </div>
       <p v-if="missionLede" class="bf-about-hero__intro">{{ missionLede }}</p>
     </div>
+  </bfSection>
+
+  <!--
+    "Explore our work" — under the opening paragraph (the hero's lede), as
+    GGS's closeout notes place it, with their intro line (Irene, Dec 4 2026:
+    "Add the GGS proposed line"). `role="list"` for the reason the Board list
+    below gives: the reset strips list semantics from every `ul[class]` in WebKit.
+  -->
+  <bfSection data-rule="program" label="Explore our work" heading="Explore our work" measure="full">
+    <p>See how we examine democracy, strengthen future leadership, and explore transatlantic relations and global challenges.</p>
+    <ul
+      class="switcher"
+      role="list"
+      data-gap="m"
+      data-threshold="l"
+    >
+      <bfCardProgram
+        v-for="p in programCards"
+        :key="p.slug"
+        :program="p"
+        :heading-level="3"
+      />
+    </ul>
   </bfSection>
 
   <bfSection v-if="missionBody.length" label="Mission statement">
