@@ -9,6 +9,6 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['tests/agent-readiness/**/*.test.ts'],
+    include: ['tests/agent-readiness/**/*.test.ts', 'tests/content/**/*.test.ts'],
   },
 })

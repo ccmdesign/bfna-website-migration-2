@@ -659,6 +659,19 @@ const firstSentence = (intro: string | null | undefined): string => {
  */
 const orderOf = (index: number): number => index + 1
 
+/**
+ * The client's chosen short line per program (Irene Braam, Dec 4 2026, answering
+ * GGS's closeout items 3-6 in the "BFNA website" thread). It is shown under each
+ * hub's title and on the home Focus Areas cards ("Use the same taglines as above"),
+ * so all three cards carry a line of similar length. It replaces the derived first
+ * sentence of `intro`; a program missing from this map keeps that derivation.
+ */
+const PROGRAM_TAGLINES: Readonly<Record<string, string>> = {
+  democracy: 'Understanding the challenges facing democracy and the ideas shaping its future',
+  'transatlantic-relations-global-challenges': 'Understanding global change and opportunities for transatlantic cooperation',
+  'future-leadership': 'Building relationships for the next generation of transatlantic leadership'
+}
+
 const normalisePrograms = (): number => {
   const snap = readSnapshot<{ items: RawProgram[] }>('programs.json')
   resetCollection('programs')
@@ -669,7 +682,7 @@ const normalisePrograms = (): number => {
     const doc: ProgramDoc = {
       slug: raw.slug,
       name: plainOrNull(raw.heading) ?? '',
-      tagline: firstSentence(raw.intro),
+      tagline: PROGRAM_TAGLINES[raw.slug] ?? firstSentence(raw.intro),
       intro: strOrNull(raw.intro),
       image: strOrNull(raw.image),
       order: orderOf(index)
@@ -964,7 +977,9 @@ const buildMenus = (): Menu[] => {
       { label: 'Bertelsmann Stiftung', href: '#', external: true },
       { label: 'Contact', to: '/wireframes/about#contact' }
     ] },
-    { label: 'Programs', items: programEntries.map(a => ({ label: a.name, to: `/wireframes/${a.slug}` })) },
+    // "Focus Areas", not "Programs" (Irene, Dec 4 2026, GGS closeout item 7): the
+    // label keeps the three areas apart from the Projects menu beside it.
+    { label: 'Focus Areas', items: programEntries.map(a => ({ label: a.name, to: `/wireframes/${a.slug}` })) },
     { label: 'Projects', items: [
       // Only on-site, active projects link here — external_only products, podcasts and
       // archived rows are pruned so the menu tracks the data (Aug 4 mapping).
